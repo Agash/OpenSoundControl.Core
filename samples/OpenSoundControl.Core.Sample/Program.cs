@@ -6,12 +6,8 @@ using OscUdpReceiver receiver = new(0);
 using OscUdpSender sender = new(new IPEndPoint(IPAddress.Loopback, receiver.Port));
 OscRouter router = new();
 TaskCompletionSource<float> received = new();
-using IDisposable route = router.On(
-    "/sample/*",
-    message =>
-        received.TrySetResult(
-            message.Arguments[0].TryGetFloat32(out float value) ? value : float.NaN
-        )
+using IDisposable route = router.On("/sample/*", message =>
+    received.TrySetResult(message.Arguments[0].TryGetFloat32(out float value) ? value : float.NaN)
 );
 
 using CancellationTokenSource stop = new(TimeSpan.FromSeconds(5));

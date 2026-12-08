@@ -203,16 +203,13 @@ public sealed class OscRouter
         where TMessage : IOscMessage<TMessage>
     {
         ArgumentNullException.ThrowIfNull(handler);
-        return On(
-            TMessage.Address,
-            message =>
+        return On(TMessage.Address, message =>
+        {
+            if (TMessage.TryRead(message, out TMessage? typed))
             {
-                if (TMessage.TryRead(message, out TMessage? typed))
-                {
-                    handler(typed);
-                }
+                handler(typed);
             }
-        );
+        });
     }
 
     /// <summary>Calls every handler whose address or pattern matches.</summary>
