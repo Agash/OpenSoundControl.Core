@@ -1,6 +1,6 @@
 # OpenSoundControl.Core
 
-Open Sound Control for .NET 10 and 11, Native AOT compatible.
+Open Sound Control for .NET 11 and .NET 10, Native AOT compatible.
 
 - **Codec:** OSC 1.0 messages and bundles, and the common OSC 1.1 types: `i f s b h d t T F N I`. Bundles
   decode flattened, in order. A packet with a type tag this library does not know yields what was read before
