@@ -27,7 +27,7 @@ public sealed class OscUdpSender(
                 "A datagram holds at least 64 bytes."
             );
     private readonly SemaphoreSlim _opening = new(1, 1);
-    private volatile Socket? _socket;
+    private volatile Opened? _opened;
 
     /// <summary>Gets where the sender sends.</summary>
     public EndPoint Target { get; } =
@@ -63,8 +63,10 @@ public sealed class OscUdpSender(
         try
         {
             _ = OscCodec.Encode(packet, buffer);
-            Socket socket = _socket ?? await OpenAsync(ct).ConfigureAwait(false);
-            _ = await socket.SendAsync(buffer.AsMemory(0, size), ct).ConfigureAwait(false);
+            Opened opened = _opened ?? await OpenAsync(ct).ConfigureAwait(false);
+            _ = await opened
+                .Socket.SendToAsync(buffer.AsMemory(0, size), SocketFlags.None, opened.Address, ct)
+                .ConfigureAwait(false);
         }
         finally
         {
@@ -122,7 +124,7 @@ public sealed class OscUdpSender(
     /// <inheritdoc/>
     public void Dispose()
     {
-        _socket?.Dispose();
+        _opened?.Socket.Dispose();
         _opening.Dispose();
     }
 
@@ -144,36 +146,30 @@ public sealed class OscUdpSender(
         return new IPEndPoint(address, named.Port);
     }
 
-    private async Task<Socket> OpenAsync(CancellationToken ct)
+    // The socket is not connected: a connected one fails the next send when nobody listens yet (udp(7) on Linux), and
+    // that message would be lost.
+    private async Task<Opened> OpenAsync(CancellationToken ct)
     {
         await _opening.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (_socket is { } open)
+            if (_opened is { } opened)
             {
-                return open;
+                return opened;
             }
 
             IPEndPoint address = await ResolveAsync(Target, ct).ConfigureAwait(false);
-            Socket socket = new(address.AddressFamily, SocketType.Dgram, ProtocolType.Udp);
-            try
+            Socket socket = new(address.AddressFamily, SocketType.Dgram, ProtocolType.Udp)
             {
-                socket.EnableBroadcast = address.AddressFamily is AddressFamily.InterNetwork;
-                UdpErrors.Ignore(socket);
-                await socket.ConnectAsync(address, ct).ConfigureAwait(false);
-            }
-            catch
-            {
-                socket.Dispose();
-                throw;
-            }
-
-            _socket = socket;
-            return socket;
+                EnableBroadcast = address.AddressFamily is AddressFamily.InterNetwork,
+            };
+            return _opened = new(socket, address.Serialize());
         }
         finally
         {
             _ = _opening.Release();
         }
     }
+
+    private sealed record Opened(Socket Socket, SocketAddress Address);
 }
