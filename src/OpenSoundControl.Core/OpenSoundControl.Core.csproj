@@ -3,18 +3,14 @@
     <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
-    <IsTrimmable>true</IsTrimmable>
     <PackageId>OpenSoundControl.Core</PackageId>
     <Title>OpenSoundControl.Core</Title>
-    <Description>Open Sound Control for .NET: OSC 1.0 and 1.1 codec (messages, bundles, time tags, the common 1.1 types), address patterns, a router with typed protocol messages through static abstract members, and UDP sender and receiver. Native AOT compatible.</Description>
-    <PackageTags>osc;open-sound-control;udp;vmc;vrchat;touchosc;show-control</PackageTags>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <Description>Open Sound Control for .NET: OSC 1.0 and 1.1 messages, bundles, time tags and every argument type, address patterns, a router with typed protocol messages, and transports over UDP, TCP and any stream. Native AOT compatible.</Description>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="MinVer" PrivateAssets="all" />
-    <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
   </ItemGroup>
 </Project>
